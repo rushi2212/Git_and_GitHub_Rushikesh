@@ -3,48 +3,65 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Flask Todo App</title>
+
+    <style>
+        body { font-family: Arial; margin: 40px; }
+
+        .todo-form { max-width: 400px; margin: 20px auto; padding: 20px; border: 1px solid #ddd; }
+
+        input { width: 100%; padding: 8px; margin: 8px 0; }
+
+        button { width: 100%; padding: 10px; background: #007bff; color: white; border: none; cursor: pointer; }
+    </style>
+
 </head>
 <body>
-    <h1>Flask and MongoDB</h1>
 
-    <p>Enter your details below</p>
+    <h1>Todo List</h1>
 
-    {% if error %}
-        <p style="color: red;">{{ error }}</p>
-    {% endif %}
+    <div class="todo-form">
 
-    <form action="/submit" method="POST">
+        <h2>Add New Todo Item</h2>
 
-        <label>Name:</label>
-        <br>
+        <form id="todoForm">
 
-        <input type="text" name="name" value="{{ name or '' }}" placeholder="Enter your name">
+            <input type="text" id="itemId" placeholder="Item ID" required>
+            <input type="text" id="itemUuid" placeholder="Item UUID" required>
+            <input type="text" id="itemHash" placeholder="Item Hash" required>
 
-        <br><br>
+            <input type="text" id="itemName" placeholder="Item Name" required>
+            <input type="text" id="itemDescription" placeholder="Item Description" required>
 
-        <label>Email:</label>
-        <br>
+            <button type="submit">Add Todo Item</button>
+        </form>
 
-        <input type="email" name="email" value="{{ email or '' }}" placeholder="Enter your email">
+        <div id="response"></div>
+    </div>
 
-        <br><br>
+    <script>
 
-        <label>Message:</label>
-        <br>
+        document.getElementById('todoForm').addEventListener('submit', async (e) => {
 
-        <textarea name="message" placeholder="Enter your message">{{ message or '' }}</textarea>
+            e.preventDefault();
+            const itemId = document.getElementById('itemId').value;
+            const itemUuid = document.getElementById('itemUuid').value;
+            const itemHash = document.getElementById('itemHash').value;
 
-        <br><br>
+            const itemName = document.getElementById('itemName').value;
+            const itemDescription = document.getElementById('itemDescription').value;
+            
+            const response = await fetch('/submittodoitem', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ itemId, itemUuid, itemHash, itemName, itemDescription })
+            });
 
-        <button type="submit">Submit</button>
-
-    </form>
-
-    <br>
-
-    <a href="/api">
-        View API Data
-    </a>
+            const result = await response.json();
+            document.getElementById('response').innerHTML = `<p>✅ ${result.message}</p>`;
+            document.getElementById('todoForm').reset();
+        });
+        
+    </script>
 </body>
 </html>
